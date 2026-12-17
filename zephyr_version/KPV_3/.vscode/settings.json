@@ -1,0 +1,15 @@
+{
+  "zephyr-workbench.build.configurations": [
+    {
+      "name": "primary",
+      "board": "ch32v307v_evt_r1/ch32v307/ram_96k",
+      "active": "true"
+    }
+  ],
+  "zephyr-workbench.westWorkspace": "${workspaceFolder}/../../../../../../zephyr/zephyrproject",
+  "zephyr-workbench.toolchain": "zephyr",
+  "zephyr-workbench.sdk": "${workspaceFolder}/../../../../../../zephyr/toochan/zephyr-sdk-1.0.1",
+  "zephyr-workbench.intellisense.provider": "cpptools",
+  "cmake.configureOnOpen": false,
+  "cmake.enableAutomaticKitScan": false
+}

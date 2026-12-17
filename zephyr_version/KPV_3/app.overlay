@@ -1,0 +1,77 @@
+#include <zephyr/dt-bindings/pinctrl/ch32v20x_30x-pinctrl.h>
+
+&gpiob {
+	status = "okay";
+};
+
+&gpioe {
+	status = "okay";
+};
+
+&pinctrl {
+	usart4_default: usart4_default {
+		group1 {
+			/* PE0 -> UART4_TX (полный ремап = 2) */
+			pinmux = <CH32V20X_V30X_PINMUX_DEFINE(PE, 0, USART4, 2)>;
+			output-high;
+			drive-push-pull;
+			slew-rate = "max-speed-10mhz";
+		};
+		group2 {
+			/* PE1 -> UART4_RX (полный ремап = 2) */
+			pinmux = <CH32V20X_V30X_PINMUX_DEFINE(PE, 1, USART4, 2)>;
+			bias-pull-up;
+		};
+	};
+};
+
+&usart4 {
+	status = "okay";
+	current-speed = <115200>;
+	pinctrl-0 = <&usart4_default>;
+	pinctrl-names = "default";
+
+	modbus0: modbus0 {
+		compatible = "zephyr,modbus-serial";
+		status = "okay";
+		/* Если EN активен единицей — GPIO_ACTIVE_HIGH, если нулём — GPIO_ACTIVE_LOW */
+		de-gpios = <&gpiob 9 GPIO_ACTIVE_HIGH>;
+	};
+};
+
+
+&pinctrl {
+	spi2_default: spi2_default {
+		group1 {
+			pinmux = <SPI2_SCK_PB13_0>,
+				 <SPI2_MOSI_PB15_0>;
+			output-high;
+			drive-push-pull;
+			slew-rate = "max-speed-50mhz";
+		};
+		group2 {
+			pinmux = <SPI2_MISO_PB14_0>;
+			bias-pull-up;
+		};
+	};
+};
+
+&spi2 {
+	status = "okay";
+	pinctrl-0 = <&spi2_default>;
+	pinctrl-names = "default";
+	cs-gpios = <&gpiob 12 GPIO_ACTIVE_LOW>;
+
+	eeprom0: eeprom@0 {
+		compatible = "st,m95256", "st,m95xxx", "atmel,at25";
+		reg = <0>;
+		size = <DT_SIZE_K(32)>;        /* 256 Кбит = 32 КБ (32768 байт) */
+		pagesize = <64>;               /* Размер страницы M95256 = 64 байта */
+		address-width = <16>;          /* 16-битная адресация */
+		spi-max-frequency = <DT_FREQ_M(10)>; /* До 20 МГц, 10 МГц надёжно для любой разводки */
+		timeout = <5>;                 /* Макс. время записи страницы по даташиту = 5 мс */
+		/* Если нога W# (Write Protect) заведена на GPIO МК, а не подтянута к VCC:
+		 * wp-gpios = <&gpiob X GPIO_ACTIVE_LOW>;
+		 */
+	};
+};
